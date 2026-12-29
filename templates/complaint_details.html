@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Complaint {{ complaint.reference_number }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+    <div>
+      <a href="{{ url_for('admin.complaints') }}" class="small text-decoration-none">
+        <i class="bi bi-arrow-left"></i> Back to Manage Complaints
+      </a>
+      <h1 class="h3 mt-2 mb-1">Complaint Details</h1>
+      <div class="text-muted">
+        Reference number: <span class="ref-number">{{ complaint.reference_number }}</span>
+      </div>
+    </div>
+    <span class="badge status-badge status-badge-lg {{ status_class(complaint.status) }}" data-status>
+      {{ complaint.status }}
+    </span>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <!-- Summary -->
+      <div class="card ocms-card mb-4">
+        <div class="card-body p-4">
+          <h2 class="h5 mb-3">{{ complaint.subject }}</h2>
+
+          {% set current_index = STATUSES.index(complaint.status) %}
+          <ol class="ocms-stepper mb-4" aria-label="Complaint lifecycle">
+            {% for s in STATUSES %}
+              <li class="step {% if loop.index0 < current_index %}done{% elif loop.index0 == current_index %}current{% else %}todo{% endif %}">
+                <span class="step-dot">
+                  {% if loop.index0 < current_index %}<i class="bi bi-check-lg"></i>{% else %}{{ loop.index }}{% endif %}
+                </span>
+                <span class="step-label">{{ s }}</span>
+              </li>
+            {% endfor %}
+          </ol>
+
+          <h3 class="h6 text-uppercase text-muted small fw-bold">Description</h3>
+          <div class="content-box mb-4">{{ complaint.description }}</div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <h3 class="h6 text-uppercase text-muted small fw-bold">Admin remarks</h3>
+              <div class="content-box h-100">
+                {% if complaint.admin_remarks %}{{ complaint.admin_remarks }}{% else %}<span class="text-muted">No admin remarks yet.</span>{% endif %}
+              </div>
+            </div>
+            <div class="col-md-6">
+              <h3 class="h6 text-uppercase text-muted small fw-bold">Resolution details</h3>
+              <div class="content-box h-100">
+                {% if complaint.resolution_details %}{{ complaint.resolution_details }}{% else %}<span class="text-muted">No resolution details yet.</span>{% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Update form -->
+      <div class="card ocms-card mb-4">
+        <div class="card-header bg-white py-3">
+          <h2 class="h5 mb-0"><i class="bi bi-pencil-square text-primary"></i> Update Complaint</h2>
+        </div>
+        <div class="card-body p-4">
+          <form method="post" action="{{ url_for('admin.complaint_details', complaint_id=complaint.id) }}" novalidate data-validate>
+            {{ form.hidden_tag() }}
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                {{ form.status.label(class="form-label") }}
+                {{ form.status(class="form-select" + (" is-invalid" if form.status.errors else "")) }}
+                {% for error in form.status.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                <div class="form-text">Every change is saved in the complaint history.</div>
+              </div>
+              <div class="col-md-6">
+                {{ form.category_id.label(class="form-label") }}
+                {{ form.category_id(class="form-select" + (" is-invalid" if form.category_id.errors else "")) }}
+                {% for error in form.category_id.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                <div class="form-text">Move the complaint to a better category if needed.</div>
+              </div>
+              <div class="col-12">
+                {{ form.admin_remarks.label(class="form-label") }}
+                {{ form.admin_remarks(class="form-control" + (" is-invalid" if form.admin_remarks.errors else ""),
+                                      rows="3", maxlength="2000",
+                                      placeholder="Notes for the user, for example: We are checking the issue.") }}
+                {% for error in form.admin_remarks.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+              </div>
+              <div class="col-12">
+                {{ form.resolution_details.label(class="form-label") }}
+                {{ form.resolution_details(class="form-control" + (" is-invalid" if form.resolution_details.errors else ""),
+                                           rows="4", maxlength="3000",
+                                           placeholder="How the complaint was resolved. Required for Resolved or Closed.") }}
+                {% for error in form.resolution_details.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                <div class="form-text">Required when the status is Resolved or Closed.</div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+              {{ form.submit(class="btn btn-primary btn-lg") }}
+              <a href="{{ url_for('admin.complaints') }}" class="btn btn-outline-secondary btn-lg">Back to list</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <!-- User info -->
+      <div class="card ocms-card mb-4">
+        <div class="card-header bg-white py-3">
+          <h2 class="h6 mb-0"><i class="bi bi-person text-primary"></i> Submitted by</h2>
+        </div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item">
+            <div class="meta-label">Name</div>
+            <div class="meta-value">{{ complaint.user_name }}</div>
+          </li>
+          <li class="list-group-item">
+            <div class="meta-label">Email</div>
+            <div class="meta-value">{{ complaint.user_email }}</div>
+          </li>
+          <li class="list-group-item">
+            <div class="meta-label">Mobile</div>
+            <div class="meta-value">{{ complaint.user_mobile }}</div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Dates and category -->
+      <div class="card ocms-card mb-4">
+        <div class="card-header bg-white py-3">
+          <h2 class="h6 mb-0"><i class="bi bi-info-circle text-primary"></i> Complaint Info</h2>
+        </div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item">
+            <div class="meta-label">Category</div>
+            <div class="meta-value">{{ complaint.category_name }}</div>
+          </li>
+          <li class="list-group-item">
+            <div class="meta-label">Submitted on</div>
+            <div class="meta-value">{{ complaint.created_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+          </li>
+          <li class="list-group-item">
+            <div class="meta-label">Last updated</div>
+            <div class="meta-value">{{ complaint.updated_at.strftime('%d %b %Y, %I:%M %p') }}</div>
+          </li>
+          <li class="list-group-item">
+            <div class="meta-label">Resolved on</div>
+            <div class="meta-value">
+              {% if complaint.resolved_at %}{{ complaint.resolved_at.strftime('%d %b %Y, %I:%M %p') }}{% else %}Not resolved yet{% endif %}
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- History -->
+      <div class="card ocms-card">
+        <div class="card-header bg-white py-3">
+          <h2 class="h6 mb-0"><i class="bi bi-clock-history text-primary"></i> History ({{ history|length }})</h2>
+        </div>
+        <div class="card-body">
+          {% if history %}
+            <ul class="history-timeline mb-0">
+              {% for h in history %}
+                <li>
+                  <div class="history-dot {{ status_class(h.new_status) if h.new_status else 'status-submitted' }}"></div>
+                  <div class="history-body">
+                    <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+                      {% if h.previous_status %}
+                        <span class="badge status-badge {{ status_class(h.previous_status) }}">{{ h.previous_status }}</span>
+                        <i class="bi bi-arrow-right text-muted"></i>
+                      {% endif %}
+                      <span class="badge status-badge {{ status_class(h.new_status) }}">{{ h.new_status }}</span>
+                    </div>
+                    {% if h.remarks %}<div class="small">{{ h.remarks }}</div>{% endif %}
+                    <div class="small text-muted">
+                      {{ h.updated_by_name }} &middot; {{ h.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                    </div>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-muted small mb-0">No history entries yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

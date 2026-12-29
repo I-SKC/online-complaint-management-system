@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Admin Login{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+      <div class="card ocms-card admin-card shadow-sm">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="feature-icon bg-warning-subtle text-warning"><i class="bi bi-shield-lock"></i></span>
+            <h1 class="h4 mb-0">Admin Login</h1>
+          </div>
+          <p class="text-muted small mb-4">
+            This page is for administrators only. Admin accounts are created with
+            <code>init_admin.py</code>.
+          </p>
+
+          <form method="post" action="{{ url_for('admin_auth.admin_login') }}" novalidate>
+            {{ form.hidden_tag() }}
+            {% if next_url %}<input type="hidden" name="next" value="{{ next_url }}">{% endif %}
+
+            <div class="mb-3">
+              {{ form.email.label(class="form-label") }}
+              {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""),
+                            placeholder="admin@example.com", autocomplete="email", autofocus=true) }}
+              {% for error in form.email.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="mb-3">
+              {{ form.password.label(class="form-label") }}
+              {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""),
+                               placeholder="Admin password", autocomplete="current-password") }}
+              {% for error in form.password.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="d-grid">
+              {{ form.submit(class="btn btn-warning btn-lg fw-semibold") }}
+            </div>
+          </form>
+
+          <hr class="my-4">
+          <p class="small text-muted mb-0">
+            Normal user? <a href="{{ url_for('auth.login') }}">Go to the User Login page</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Submit Complaint{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 mb-1">Submit a Complaint</h1>
+      <p class="text-muted mb-0">Describe your problem clearly. You will get a unique reference number.</p>
+    </div>
+    <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card ocms-card">
+        <div class="card-body p-4">
+          <form method="post" action="{{ url_for('complaints.submit') }}" novalidate data-validate>
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+              {{ form.subject.label(class="form-label") }}
+              {{ form.subject(class="form-control" + (" is-invalid" if form.subject.errors else ""),
+                              placeholder="Short summary, for example: Unable to log in to my account",
+                              minlength="5", maxlength="150", autofocus=true) }}
+              {% for error in form.subject.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="mb-3">
+              {{ form.category_id.label(class="form-label") }}
+              {{ form.category_id(class="form-select" + (" is-invalid" if form.category_id.errors else "")) }}
+              {% for error in form.category_id.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+              <div class="form-text">Choose the category that best matches your complaint.</div>
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between">
+                {{ form.description.label(class="form-label") }}
+                <span class="form-text mt-0"><span data-counter-for="description">0</span> / 3000</span>
+              </div>
+              {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else ""),
+                                  rows="7", minlength="20", maxlength="3000",
+                                  placeholder="Explain what happened, when it happened and what you expect.",
+                                  data_counter="description") }}
+              {% for error in form.description.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+              <div class="form-text">Use 20 to 3000 characters. More detail helps the admin resolve it faster.</div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+              {{ form.submit(class="btn btn-primary btn-lg") }}
+              <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card ocms-card mb-4">
+        <div class="card-body">
+          <h2 class="h6"><i class="bi bi-lightbulb text-warning"></i> Tips for a good complaint</h2>
+          <ul class="small text-muted feature-list mb-0">
+            <li>Keep the subject short and specific.</li>
+            <li>Mention dates, times and reference IDs if you have them.</li>
+            <li>Describe the problem, not the person.</li>
+            <li>Do not include passwords or bank details.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card ocms-card">
+        <div class="card-body">
+          <h2 class="h6"><i class="bi bi-tags text-primary"></i> Available categories</h2>
+          {% if categories %}
+            <ul class="list-unstyled small mb-0">
+              {% for c in categories %}
+                <li class="py-1 border-bottom last-no-border">
+                  <span class="fw-semibold">{{ c.category_name }}</span>
+                  {% if c.description %}<div class="text-muted">{{ c.description }}</div>{% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="small text-muted mb-0">
+              No categories are available right now. Please contact the administrator.
+            </p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

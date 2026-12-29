@@ -1,0 +1,48 @@
+# ---------------------------------------------------------------------------
+# OCMS - files that must never be committed
+# ---------------------------------------------------------------------------
+
+# Environment secrets (real database password, SECRET_KEY, admin password)
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs and temporary test/debug files
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.out
+*.pid
+tmp/
+debug/
+*.db
+*.sqlite
+*.sqlite3

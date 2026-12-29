@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="ocms-hero">
+  <div class="container py-5">
+    <div class="row align-items-center gy-4">
+      <div class="col-lg-7">
+        <span class="badge hero-badge mb-3">BITS Pilani WILP Capstone Project</span>
+        <h1 class="display-5 fw-bold mb-3">Online Complaint Management System</h1>
+        <p class="lead mb-4">
+          Submit complaints online, get a unique reference number, and follow every
+          step from <strong>Submitted</strong> to <strong>Closed</strong>.
+          Administrators review, update and resolve complaints from one dashboard.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          {% if current_user and current_user.role == 'user' %}
+            <a href="{{ url_for('complaints.submit') }}" class="btn btn-light btn-lg">
+              <i class="bi bi-plus-circle"></i> Submit a Complaint
+            </a>
+            <a href="{{ url_for('user.dashboard') }}" class="btn btn-outline-light btn-lg">
+              <i class="bi bi-speedometer2"></i> Go to Dashboard
+            </a>
+          {% elif current_user and current_user.role == 'admin' %}
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-light btn-lg">
+              <i class="bi bi-speedometer2"></i> Open Admin Dashboard
+            </a>
+            <a href="{{ url_for('admin.complaints') }}" class="btn btn-outline-light btn-lg">
+              <i class="bi bi-inbox"></i> Manage Complaints
+            </a>
+          {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg">
+              <i class="bi bi-person-plus"></i> Register
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">
+              <i class="bi bi-box-arrow-in-right"></i> User Login
+            </a>
+            <a href="{{ url_for('admin_auth.admin_login') }}" class="btn btn-warning btn-lg">
+              <i class="bi bi-shield-lock"></i> Admin Login
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="hero-card">
+          <div class="hero-card-title"><i class="bi bi-diagram-3"></i> Complaint lifecycle</div>
+          <ol class="hero-lifecycle mb-0">
+            {% for status in STATUSES %}
+              <li>
+                <span class="badge status-badge {{ status_class(status) }}">{{ status }}</span>
+                {% if status == 'Submitted' %}<span class="small text-muted">The user files the complaint and gets a reference number.</span>{% endif %}
+                {% if status == 'Under Review' %}<span class="small text-muted">The admin checks the complaint and adds remarks.</span>{% endif %}
+                {% if status == 'In Progress' %}<span class="small text-muted">The team works on the complaint.</span>{% endif %}
+                {% if status == 'Resolved' %}<span class="small text-muted">Resolution details are added for the user.</span>{% endif %}
+                {% if status == 'Closed' %}<span class="small text-muted">The complaint is complete and closed.</span>{% endif %}
+              </li>
+            {% endfor %}
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="text-center mb-4">
+    <h2 class="h3 fw-bold">How OCMS works</h2>
+    <p class="text-muted mb-0">Three simple steps for users. Full control for administrators.</p>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card ocms-card h-100">
+        <div class="card-body">
+          <div class="feature-icon bg-primary-subtle text-primary"><i class="bi bi-person-plus"></i></div>
+          <h3 class="h5 mt-3">1. Register and log in</h3>
+          <p class="text-muted mb-0">
+            Create an account with your name, email and mobile number. Passwords are
+            stored only as secure hashes.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card ocms-card h-100">
+        <div class="card-body">
+          <div class="feature-icon bg-success-subtle text-success"><i class="bi bi-pencil-square"></i></div>
+          <h3 class="h5 mt-3">2. Submit a complaint</h3>
+          <p class="text-muted mb-0">
+            Pick a category, write the subject and details. OCMS gives you a unique
+            reference number like <code>OCMS-{{ current_year }}-123456</code>.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card ocms-card h-100">
+        <div class="card-body">
+          <div class="feature-icon bg-info-subtle text-info"><i class="bi bi-search"></i></div>
+          <h3 class="h5 mt-3">3. Track and get updates</h3>
+          <p class="text-muted mb-0">
+            Use the reference number to see the current status, admin remarks,
+            resolution details and the full history.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bg-light py-5">
+  <div class="container">
+    <div class="row g-4 align-items-stretch">
+      <div class="col-lg-6">
+        <div class="card ocms-card h-100">
+          <div class="card-body p-4">
+            <h2 class="h4"><i class="bi bi-people text-primary"></i> For users</h2>
+            <ul class="feature-list mb-4">
+              <li>Secure registration and login</li>
+              <li>Dashboard with status counts and recent complaints</li>
+              <li>Submit complaints in any category</li>
+              <li>Track complaints by reference number</li>
+              <li>See admin remarks, resolution details and full history</li>
+              <li>Update your profile and password</li>
+            </ul>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary">
+              <i class="bi bi-person-plus"></i> Create a user account
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card ocms-card h-100">
+          <div class="card-body p-4">
+            <h2 class="h4"><i class="bi bi-shield-lock text-warning"></i> For administrators</h2>
+            <ul class="feature-list mb-4">
+              <li>Separate admin login at <code>/admin/login</code></li>
+              <li>Dashboard with all complaint statistics</li>
+              <li>Search by reference number, filter by category and status</li>
+              <li>Update status, category, remarks and resolution details</li>
+              <li>Every change is saved in the complaint history</li>
+              <li>Add, edit and safely delete categories</li>
+            </ul>
+            <a href="{{ url_for('admin_auth.admin_login') }}" class="btn btn-outline-dark">
+              <i class="bi bi-shield-lock"></i> Admin Login
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 mb-1">Welcome, {{ current_user.full_name }}</h1>
+      <p class="text-muted mb-0">Here is a summary of your complaints.</p>
+    </div>
+    <a href="{{ url_for('complaints.submit') }}" class="btn btn-primary">
+      <i class="bi bi-plus-circle"></i> Submit New Complaint
+    </a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="card stat-card stat-total h-100">
+        <div class="card-body">
+          <div class="stat-label">Total</div>
+          <div class="stat-value" data-stat="total">{{ stats.total }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="card stat-card stat-submitted h-100">
+        <div class="card-body">
+          <div class="stat-label">Submitted</div>
+          <div class="stat-value" data-stat="Submitted">{{ stats['Submitted'] }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="card stat-card stat-under-review h-100">
+        <div class="card-body">
+          <div class="stat-label">Under Review</div>
+          <div class="stat-value" data-stat="Under Review">{{ stats['Under Review'] }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="card stat-card stat-in-progress h-100">
+        <div class="card-body">
+          <div class="stat-label">In Progress</div>
+          <div class="stat-value" data-stat="In Progress">{{ stats['In Progress'] }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="card stat-card stat-resolved h-100">
+        <div class="card-body">
+          <div class="stat-label">Resolved</div>
+          <div class="stat-value" data-stat="Resolved">{{ stats['Resolved'] }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="card stat-card stat-closed h-100">
+        <div class="card-body">
+          <div class="stat-label">Closed</div>
+          <div class="stat-value" data-stat="Closed">{{ stats['Closed'] }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card ocms-card">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+      <h2 class="h5 mb-0"><i class="bi bi-clock-history text-primary"></i> Recent Complaints</h2>
+      <a href="{{ url_for('complaints.track') }}" class="btn btn-sm btn-outline-primary">
+        View all complaints
+      </a>
+    </div>
+    <div class="card-body p-0">
+      {% if recent %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th scope="col">Reference No.</th>
+                <th scope="col">Subject</th>
+                <th scope="col">Category</th>
+                <th scope="col">Status</th>
+                <th scope="col">Submitted on</th>
+                <th scope="col" class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in recent %}
+                <tr>
+                  <td><span class="ref-number">{{ c.reference_number }}</span></td>
+                  <td class="complaint-subject">{{ c.subject }}</td>
+                  <td>{{ c.category_name }}</td>
+                  <td><span class="badge status-badge {{ status_class(c.status) }}">{{ c.status }}</span></td>
+                  <td class="text-nowrap">{{ c.created_at.strftime('%d %b %Y') }}</td>
+                  <td class="text-end">
+                    <a href="{{ url_for('complaints.track', reference=c.reference_number) }}"
+                       class="btn btn-sm btn-outline-primary">
+                      <i class="bi bi-eye"></i> Track
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state text-center p-5">
+          <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+          <h3 class="h6 mt-3">You have not submitted any complaints yet</h3>
+          <p class="text-muted mb-3">When you submit a complaint, it will appear here.</p>
+          <a href="{{ url_for('complaints.submit') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Submit your first complaint
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

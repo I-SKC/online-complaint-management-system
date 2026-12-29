@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4">
+    <h1 class="h3 mb-1">My Profile</h1>
+    <p class="text-muted mb-0">View your account details, update your profile and change your password.</p>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card ocms-card mb-4">
+        <div class="card-body text-center">
+          <div class="profile-avatar mx-auto mb-3">{{ user.full_name[:1]|upper }}</div>
+          <h2 class="h5 mb-1">{{ user.full_name }}</h2>
+          <div class="text-muted small mb-3">{{ user.email }}</div>
+          <span class="badge rounded-pill bg-primary-subtle text-primary-emphasis">User account</span>
+        </div>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Mobile</span><span>{{ user.mobile }}</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Member since</span><span>{{ user.created_at.strftime('%d %b %Y') }}</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Total complaints</span><span>{{ stats.total }}</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Open complaints</span>
+            <span>{{ stats['Submitted'] + stats['Under Review'] + stats['In Progress'] }}</span>
+          </li>
+          <li class="list-group-item d-flex justify-content-between">
+            <span class="text-muted">Resolved / Closed</span><span>{{ stats['Resolved'] + stats['Closed'] }}</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <!-- Profile details -->
+      <div class="card ocms-card mb-4">
+        <div class="card-header bg-white py-3">
+          <h2 class="h5 mb-0"><i class="bi bi-person text-primary"></i> Profile Details</h2>
+        </div>
+        <div class="card-body p-4">
+          <form method="post" action="{{ url_for('user.profile') }}" novalidate data-validate>
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+              {{ form.full_name.label(class="form-label") }}
+              {{ form.full_name(class="form-control" + (" is-invalid" if form.full_name.errors else ""),
+                                autocomplete="name") }}
+              {% for error in form.full_name.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label" for="profile-email">Email address</label>
+              <input type="email" class="form-control" id="profile-email" value="{{ user.email }}" disabled>
+              <div class="form-text">Your email address is used for login and cannot be changed.</div>
+            </div>
+
+            <div class="mb-3">
+              {{ form.mobile.label(class="form-label") }}
+              {{ form.mobile(class="form-control" + (" is-invalid" if form.mobile.errors else ""),
+                             inputmode="numeric", pattern="[0-9]{10}", maxlength="10", autocomplete="tel") }}
+              {% for error in form.mobile.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+            </div>
+
+            {{ form.submit(class="btn btn-primary") }}
+          </form>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="card ocms-card">
+        <div class="card-header bg-white py-3">
+          <h2 class="h5 mb-0"><i class="bi bi-key text-primary"></i> Change Password</h2>
+        </div>
+        <div class="card-body p-4">
+          <form method="post" action="{{ url_for('user.change_password') }}" novalidate data-validate data-password-form>
+            {{ password_form.hidden_tag() }}
+
+            <div class="mb-3">
+              {{ password_form.current_password.label(class="form-label") }}
+              {{ password_form.current_password(class="form-control" + (" is-invalid" if password_form.current_password.errors else ""),
+                                                autocomplete="current-password") }}
+              {% for error in password_form.current_password.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                {{ password_form.new_password.label(class="form-label") }}
+                {{ password_form.new_password(class="form-control" + (" is-invalid" if password_form.new_password.errors else ""),
+                                              autocomplete="new-password", minlength="8", maxlength="64") }}
+                {% for error in password_form.new_password.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                <div class="form-text">{{ password_hint }}</div>
+              </div>
+              <div class="col-md-6">
+                {{ password_form.confirm_password.label(class="form-label") }}
+                {{ password_form.confirm_password(class="form-control" + (" is-invalid" if password_form.confirm_password.errors else ""),
+                                                  autocomplete="new-password", data_confirm_for="new_password") }}
+                {% for error in password_form.confirm_password.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+                <div class="invalid-feedback" data-password-mismatch>New passwords do not match.</div>
+              </div>
+            </div>
+
+            <div class="mt-3">
+              {{ password_form.submit(class="btn btn-outline-primary") }}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

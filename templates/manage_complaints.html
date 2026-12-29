@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Manage Complaints{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 mb-1">Manage Complaints</h1>
+      <p class="text-muted mb-0">Search, filter and update complaints.</p>
+    </div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+  </div>
+
+  <!-- Filters -->
+  <div class="card ocms-card mb-4">
+    <div class="card-body">
+      <form method="get" action="{{ url_for('admin.complaints') }}" class="row g-3 align-items-end" novalidate>
+        <div class="col-12 col-lg-4">
+          <label for="q" class="form-label">Search</label>
+          <input type="search" class="form-control" id="q" name="q" value="{{ q }}" maxlength="100"
+                 placeholder="Reference number, subject, user name or email">
+        </div>
+        <div class="col-6 col-lg-3">
+          <label for="category" class="form-label">Category</label>
+          <select class="form-select" id="category" name="category">
+            <option value="0">All categories</option>
+            {% for c in categories %}
+              <option value="{{ c.id }}" {{ 'selected' if selected_category == c.id }}>{{ c.category_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-6 col-lg-3">
+          <label for="status" class="form-label">Status</label>
+          <select class="form-select" id="status" name="status">
+            <option value="">All statuses</option>
+            {% for s in statuses %}
+              <option value="{{ s }}" {{ 'selected' if selected_status == s }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-lg-2 d-flex gap-2">
+          <button type="submit" class="btn btn-primary flex-grow-1">
+            <i class="bi bi-funnel"></i> Filter
+          </button>
+          {% if filters_active %}
+            <a href="{{ url_for('admin.complaints') }}" class="btn btn-outline-secondary" title="Clear filters">
+              <i class="bi bi-x-lg"></i>
+            </a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card ocms-card">
+    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+      <h2 class="h5 mb-0">
+        <i class="bi bi-inbox text-primary"></i> Complaints
+        <span class="badge bg-secondary-subtle text-secondary-emphasis ms-1" data-result-count>{{ complaints|length }}</span>
+      </h2>
+      {% if filters_active %}
+        <span class="small text-muted">Filters are active. Showing up to 200 matching complaints.</span>
+      {% endif %}
+    </div>
+    <div class="card-body p-0">
+      {% if complaints %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th scope="col">Reference No.</th>
+                <th scope="col">Subject</th>
+                <th scope="col">User</th>
+                <th scope="col">Category</th>
+                <th scope="col">Status</th>
+                <th scope="col">Submitted on</th>
+                <th scope="col">Last updated</th>
+                <th scope="col" class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in complaints %}
+                <tr>
+                  <td><span class="ref-number">{{ c.reference_number }}</span></td>
+                  <td class="complaint-subject">{{ c.subject }}</td>
+                  <td>
+                    <div>{{ c.user_name }}</div>
+                    <div class="small text-muted">{{ c.user_email }}</div>
+                  </td>
+                  <td>{{ c.category_name }}</td>
+                  <td><span class="badge status-badge {{ status_class(c.status) }}">{{ c.status }}</span></td>
+                  <td class="text-nowrap">{{ c.created_at.strftime('%d %b %Y') }}</td>
+                  <td class="text-nowrap">{{ c.updated_at.strftime('%d %b %Y') }}</td>
+                  <td class="text-end">
+                    <a href="{{ url_for('admin.complaint_details', complaint_id=c.id) }}"
+                       class="btn btn-sm btn-outline-primary">
+                      <i class="bi bi-pencil-square"></i> Manage
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state text-center p-5">
+          <div class="empty-icon"><i class="bi bi-search"></i></div>
+          <h3 class="h6 mt-3">No complaints match your search</h3>
+          <p class="text-muted mb-3">
+            {% if filters_active %}
+              Try a different reference number, category or status.
+            {% else %}
+              No complaints have been submitted yet.
+            {% endif %}
+          </p>
+          {% if filters_active %}
+            <a href="{{ url_for('admin.complaints') }}" class="btn btn-outline-primary">
+              <i class="bi bi-x-lg"></i> Clear filters
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

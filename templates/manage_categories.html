@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Manage Categories{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 mb-1">Manage Categories</h1>
+      <p class="text-muted mb-0">Add new complaint categories, edit their details, or delete unused ones.</p>
+    </div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+  </div>
+
+  <div class="row g-4">
+    <!-- Add category -->
+    <div class="col-lg-4">
+      <div class="card ocms-card">
+        <div class="card-header bg-white py-3">
+          <h2 class="h5 mb-0"><i class="bi bi-plus-circle text-primary"></i> Add Category</h2>
+        </div>
+        <div class="card-body p-4">
+          <form method="post" action="{{ url_for('admin.categories') }}" novalidate data-validate>
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+              {{ form.category_name.label(class="form-label") }}
+              {{ form.category_name(class="form-control" + (" is-invalid" if form.category_name.errors else ""),
+                                    placeholder="For example: Hostel Maintenance", maxlength="80",
+                                    minlength="2", autocomplete="off") }}
+              {% for error in form.category_name.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+              <div class="form-text">Category names must be unique.</div>
+            </div>
+
+            <div class="mb-3">
+              {{ form.description.label(class="form-label") }}
+              {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else ""),
+                                  rows="3", maxlength="255",
+                                  placeholder="Short description shown to users (optional).") }}
+              {% for error in form.description.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+            </div>
+
+            {{ form.submit(class="btn btn-primary w-100") }}
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category list -->
+    <div class="col-lg-8">
+      <div class="card ocms-card">
+        <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+          <h2 class="h5 mb-0">
+            <i class="bi bi-tags text-primary"></i> Categories
+            <span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">{{ categories|length }}</span>
+          </h2>
+        </div>
+        <div class="card-body p-0">
+          {% if categories %}
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Category Name</th>
+                    <th scope="col">Description</th>
+                    <th scope="col" class="text-center">Complaints</th>
+                    <th scope="col" class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for c in categories %}
+                    <tr>
+                      <td class="text-muted">{{ loop.index }}</td>
+                      <td class="fw-semibold">{{ c.category_name }}</td>
+                      <td class="small text-muted">{{ c.description or '—' }}</td>
+                      <td class="text-center">
+                        <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis">{{ c.complaint_count }}</span>
+                      </td>
+                      <td class="text-end text-nowrap">
+                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                data-bs-toggle="modal" data-bs-target="#editCategory{{ c.id }}">
+                          <i class="bi bi-pencil"></i> Edit
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                data-bs-toggle="modal" data-bs-target="#deleteCategory{{ c.id }}">
+                          <i class="bi bi-trash"></i> Delete
+                        </button>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="empty-state text-center p-5">
+              <div class="empty-icon"><i class="bi bi-tags"></i></div>
+              <h3 class="h6 mt-3">No categories yet</h3>
+              <p class="text-muted mb-0">Use the form to add the first complaint category.</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit and delete modals -->
+{% for c in categories %}
+  <div class="modal fade" id="editCategory{{ c.id }}" tabindex="-1" aria-labelledby="editCategoryLabel{{ c.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form method="post" action="{{ url_for('admin.edit_category', category_id=c.id) }}" novalidate data-validate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="modal-header">
+            <h2 class="modal-title h5" id="editCategoryLabel{{ c.id }}">Edit Category</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label" for="editName{{ c.id }}">Category name</label>
+              <input type="text" class="form-control" id="editName{{ c.id }}" name="category_name"
+                     value="{{ c.category_name }}" minlength="2" maxlength="80" required autocomplete="off">
+              <div class="invalid-feedback">Enter a category name with 2 to 80 characters.</div>
+            </div>
+            <div class="mb-0">
+              <label class="form-label" for="editDesc{{ c.id }}">Description</label>
+              <textarea class="form-control" id="editDesc{{ c.id }}" name="description" rows="3"
+                        maxlength="255">{{ c.description or '' }}</textarea>
+              <div class="invalid-feedback">Description must be 255 characters or fewer.</div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Save changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="deleteCategory{{ c.id }}" tabindex="-1" aria-labelledby="deleteCategoryLabel{{ c.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form method="post" action="{{ url_for('admin.delete_category', category_id=c.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="modal-header">
+            <h2 class="modal-title h5" id="deleteCategoryLabel{{ c.id }}">Delete Category</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            {% if c.complaint_count > 0 %}
+              <p class="mb-2">
+                <strong>{{ c.category_name }}</strong> is used by
+                <strong>{{ c.complaint_count }}</strong> complaint(s).
+              </p>
+              <p class="text-muted mb-0">
+                Categories that are used by complaints cannot be deleted. You can rename this
+                category or edit its description instead.
+              </p>
+            {% else %}
+              <p class="mb-2">Do you want to delete the category <strong>{{ c.category_name }}</strong>?</p>
+              <p class="text-muted mb-0">This action cannot be undone. No complaints use this category.</p>
+            {% endif %}
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-danger" {{ 'disabled' if c.complaint_count > 0 }}>
+              <i class="bi bi-trash"></i> Delete category
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endfor %}
+{% endblock %}
